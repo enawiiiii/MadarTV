@@ -9,7 +9,6 @@ struct SetupView: View {
 
     @State private var address = ""
     @State private var message = ""
-    @State private var isTesting = false
     @FocusState private var addressFocused: Bool
 
     var body: some View {
@@ -58,21 +57,19 @@ struct SetupView: View {
                                 .foregroundStyle(message.hasPrefix("تم") ? Color.madarAccent : .orange)
                         }
 
-                        Button(action: testAndSave) {
-                            HStack {
-                                if isTesting {
-                                    ProgressView().tint(Color.madarBackground)
-                                }
-                                Text(isTesting ? "جارٍ اختبار الخادم..." : "اتصال وتشغيل")
+                        Button(action: saveAndOpen) {
+                            HStack(spacing: 9) {
+                                Image(systemName: "arrow.left.circle.fill")
+                                Text(isEditing ? "حفظ عنوان الخادم" : "دخول إلى مدار")
                                     .fontWeight(.bold)
                             }
                             .frame(maxWidth: .infinity)
                             .frame(height: 52)
+                            .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.borderedProminent)
+                        .tint(Color.madarAccent)
                         .foregroundStyle(Color.madarBackground)
-                        .background(Color.madarAccent, in: RoundedRectangle(cornerRadius: 14))
-                        .disabled(isTesting)
                     }
                     .padding(20)
                     .background(Color.madarPanel, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
@@ -107,36 +104,13 @@ struct SetupView: View {
         }
     }
 
-    private func testAndSave() {
-        guard let baseURL = ServerSettings.normalizedURL(from: address) else {
+    private func saveAndOpen() {
+        addressFocused = false
+        guard settings.save(address) else {
             message = "أدخل عنوانًا صحيحًا يبدأ بـ http:// أو https://"
             return
         }
-
-        isTesting = true
-        message = ""
-        addressFocused = false
-
-        Task {
-            do {
-                var request = URLRequest(url: baseURL.appendingPathComponent("api/sources"))
-                request.timeoutInterval = 10
-                request.cachePolicy = .reloadIgnoringLocalCacheData
-                let (_, response) = try await URLSession.shared.data(for: request)
-                guard let httpResponse = response as? HTTPURLResponse,
-                      (200...299).contains(httpResponse.statusCode) else {
-                    throw URLError(.badServerResponse)
-                }
-                guard settings.save(address) else { throw URLError(.badURL) }
-                message = "تم الاتصال بنجاح"
-                isTesting = false
-                if let onConnected {
-                    onConnected()
-                }
-            } catch {
-                message = "تعذر الوصول إلى الخادم. تأكد أن مدار يعمل وأن العنوان صحيح."
-                isTesting = false
-            }
-        }
+        message = "تم حفظ العنوان"
+        onConnected?()
     }
 }
