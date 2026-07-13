@@ -33,7 +33,15 @@ jobs:
           xcodegen --version
 
       - name: Generate Xcode project
-        run: xcodegen generate
+        run: |
+          python3 -m pip install --quiet --break-system-packages cairosvg
+          python3 -m cairosvg \
+            MadarTV/Assets.xcassets/AppIcon.appiconset/MadarIcon.svg \
+            -o MadarTV/Assets.xcassets/AppIcon.appiconset/AppIcon.png \
+            --output-width 1024 \
+            --output-height 1024
+          file MadarTV/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+          xcodegen generate
 
       - name: Build unsigned device app
         run: |
@@ -76,4 +84,3 @@ jobs:
           path: build.log
           if-no-files-found: ignore
           retention-days: 7
-
