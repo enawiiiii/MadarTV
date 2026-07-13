@@ -31,11 +31,12 @@ targets:
         CFBundleName: MadarTV
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSHumanReadableCopyright: "© 2026 enawi. All rights reserved."
         LSRequiresIPhoneOS: true
         NSLocalNetworkUsageDescription: "يحتاج مدار للوصول إلى خادم البث الموجود على شبكتك المحلية."
         NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
           NSAllowsLocalNetworking: true
-          NSAllowsArbitraryLoadsInWebContent: true
         UILaunchScreen: {}
         UIRequiresFullScreen: false
         UISupportedInterfaceOrientations:

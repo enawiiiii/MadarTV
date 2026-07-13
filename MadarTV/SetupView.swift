@@ -87,6 +87,17 @@ struct SetupView: View {
                         Button("إلغاء") { dismiss() }
                             .foregroundStyle(.secondary)
                     }
+
+                    VStack(spacing: 4) {
+                        Text("Developed by enawi")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(Color.madarAccent)
+                        Text("© 2026 enawi. All rights reserved.")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    .environment(\.layoutDirection, .leftToRight)
+                    .padding(.bottom, 22)
                 }
                 .frame(maxWidth: .infinity)
             }
