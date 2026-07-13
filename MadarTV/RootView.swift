@@ -9,7 +9,9 @@ struct RootView: View {
             if let baseURL = settings.configuredURL {
                 MainTabs(baseURL: baseURL)
                     .environmentObject(catalog)
-                    .task { await catalog.bootstrap(baseURL: baseURL) }
+                    .onAppear {
+                        Task { await catalog.bootstrap(baseURL: baseURL) }
+                    }
             } else {
                 SetupView()
             }
@@ -24,23 +26,25 @@ private struct MainTabs: View {
 
     var body: some View {
         TabView {
-            NavigationStack {
+            NavigationView {
                 BrowseView()
             }
+            .navigationViewStyle(StackNavigationViewStyle())
             .tabItem { Label("القنوات", systemImage: "play.tv.fill") }
 
-            NavigationStack {
+            NavigationView {
                 FavoritesView()
             }
+            .navigationViewStyle(StackNavigationViewStyle())
             .tabItem { Label("المفضلة", systemImage: "star.fill") }
-            .badge(catalog.favorites.count)
 
-            NavigationStack {
+            NavigationView {
                 SettingsView(baseURL: baseURL)
             }
+            .navigationViewStyle(StackNavigationViewStyle())
             .tabItem { Label("الإعدادات", systemImage: "gearshape.fill") }
         }
-        .tint(Color.madarAccent)
+        .accentColor(Color.madarAccent)
         .fullScreenCover(item: $catalog.playRequest) { request in
             NativePlayerView(baseURL: baseURL, request: request)
                 .environmentObject(catalog)
@@ -59,7 +63,7 @@ struct BrandHeader: View {
                     .font(.system(size: compact ? 21 : 26, weight: .bold, design: .rounded))
                 Text("Developed by enawi")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(Color.madarAccent)
+                    .foregroundColor(Color.madarAccent)
                     .environment(\.layoutDirection, .leftToRight)
             }
             Spacer()
@@ -75,23 +79,23 @@ struct BrandMark: View {
             RoundedRectangle(cornerRadius: size * 0.34, style: .continuous)
                 .fill(
                     RadialGradient(
-                        colors: [Color(red: 0.09, green: 0.25, blue: 0.18), Color.madarBackground],
+                        gradient: Gradient(colors: [Color(red: 0.09, green: 0.25, blue: 0.18), Color.madarBackground]),
                         center: .center,
                         startRadius: 1,
                         endRadius: size * 0.7
                     )
                 )
-                .overlay {
+                .overlay(
                     RoundedRectangle(cornerRadius: size * 0.34, style: .continuous)
                         .stroke(Color.madarAccent.opacity(0.45), lineWidth: 1)
-                }
+                )
             Ellipse()
                 .stroke(Color.madarAccent, lineWidth: max(1.2, size * 0.045))
                 .frame(width: size * 0.73, height: size * 0.45)
                 .rotationEffect(.degrees(-28))
             Image(systemName: "play.fill")
                 .font(.system(size: size * 0.32, weight: .bold))
-                .foregroundStyle(Color.madarLime)
+                .foregroundColor(Color.madarLime)
                 .offset(x: size * 0.04)
         }
         .frame(width: size, height: size)
@@ -105,4 +109,3 @@ extension Color {
     static let madarAccent = Color(red: 0.35, green: 0.94, blue: 0.68)
     static let madarLime = Color(red: 0.84, green: 1.0, blue: 0.40)
 }
-

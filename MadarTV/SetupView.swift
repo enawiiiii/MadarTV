@@ -2,14 +2,13 @@ import SwiftUI
 
 struct SetupView: View {
     @EnvironmentObject private var settings: ServerSettings
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.presentationMode) private var presentationMode
 
     var isEditing = false
     var onConnected: (() -> Void)?
 
     @State private var address = ""
     @State private var message = ""
-    @FocusState private var addressFocused: Bool
 
     var body: some View {
         ZStack {
@@ -25,7 +24,7 @@ struct SetupView: View {
                             .font(.system(size: 34, weight: .bold, design: .rounded))
                         Text("البث الرياضي على أجهزتك")
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundColor(.gray)
                     }
 
                     VStack(alignment: .leading, spacing: 11) {
@@ -33,28 +32,27 @@ struct SetupView: View {
                             .font(.headline)
 
                         TextField("http://192.168.1.123:8099", text: $address)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
+                            .autocapitalization(.none)
+                            .disableAutocorrection(true)
                             .keyboardType(.URL)
                             .multilineTextAlignment(.leading)
                             .environment(\.layoutDirection, .leftToRight)
-                            .focused($addressFocused)
                             .padding(.horizontal, 14)
                             .frame(height: 52)
-                            .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 14))
-                            .overlay {
+                            .background(RoundedRectangle(cornerRadius: 14).fill(Color.white.opacity(0.07)))
+                            .overlay(
                                 RoundedRectangle(cornerRadius: 14)
                                     .stroke(Color.white.opacity(0.12), lineWidth: 1)
-                            }
+                            )
 
                         Text("يجب أن يكون الآيفون والكمبيوتر على شبكة Wi‑Fi نفسها أثناء التجربة المحلية.")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundColor(.gray)
 
                         if !message.isEmpty {
                             Text(message)
                                 .font(.footnote.weight(.semibold))
-                                .foregroundStyle(message.hasPrefix("تم") ? Color.madarAccent : .orange)
+                                .foregroundColor(message.hasPrefix("تم") ? Color.madarAccent : .orange)
                         }
 
                         Button(action: saveAndOpen) {
@@ -67,31 +65,31 @@ struct SetupView: View {
                             .frame(height: 52)
                             .contentShape(Rectangle())
                         }
-                        .buttonStyle(.borderedProminent)
-                        .tint(Color.madarAccent)
-                        .foregroundStyle(Color.madarBackground)
+                        .buttonStyle(PlainButtonStyle())
+                        .foregroundColor(Color.madarBackground)
+                        .background(RoundedRectangle(cornerRadius: 14).fill(Color.madarAccent))
                     }
                     .padding(20)
-                    .background(Color.madarPanel, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                    .overlay {
+                    .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color.madarPanel))
+                    .overlay(
                         RoundedRectangle(cornerRadius: 22, style: .continuous)
                             .stroke(Color.madarAccent.opacity(0.14), lineWidth: 1)
-                    }
+                    )
                     .padding(.horizontal, 20)
                     .frame(maxWidth: 520)
 
                     if isEditing {
-                        Button("إلغاء") { dismiss() }
-                            .foregroundStyle(.secondary)
+                        Button("إلغاء") { presentationMode.wrappedValue.dismiss() }
+                            .foregroundColor(.gray)
                     }
 
                     VStack(spacing: 4) {
                         Text("Developed by enawi")
                             .font(.caption.weight(.bold))
-                            .foregroundStyle(Color.madarAccent)
+                            .foregroundColor(Color.madarAccent)
                         Text("© 2026 enawi. All rights reserved.")
                             .font(.caption2)
-                            .foregroundStyle(.secondary)
+                            .foregroundColor(.gray)
                     }
                     .environment(\.layoutDirection, .leftToRight)
                     .padding(.bottom, 22)
@@ -105,7 +103,6 @@ struct SetupView: View {
     }
 
     private func saveAndOpen() {
-        addressFocused = false
         guard settings.save(address) else {
             message = "أدخل عنوانًا صحيحًا يبدأ بـ http:// أو https://"
             return

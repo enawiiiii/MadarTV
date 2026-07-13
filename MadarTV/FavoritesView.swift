@@ -9,11 +9,11 @@ struct FavoritesView: View {
                 VStack(spacing: 14) {
                     Image(systemName: "star")
                         .font(.system(size: 44))
-                        .foregroundStyle(Color.madarAccent)
+                        .foregroundColor(Color.madarAccent)
                     Text("لا توجد مفضلة").font(.title3.weight(.bold))
                     Text("اضغط النجمة بجانب أي قناة لتظهر هنا.")
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundColor(.gray)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -24,19 +24,19 @@ struct FavoritesView: View {
                         } label: {
                             HStack(spacing: 12) {
                                 Image(systemName: "star.fill")
-                                    .foregroundStyle(Color.madarLime)
+                                    .foregroundColor(Color.madarLime)
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(favorite.channel.name)
                                         .font(.body.weight(.semibold))
-                                        .foregroundStyle(.white)
+                                        .foregroundColor(.white)
                                     Text("\(favorite.source.name) • \(favorite.category.categoryName)")
                                         .font(.caption)
-                                        .foregroundStyle(.secondary)
+                                        .foregroundColor(.gray)
                                         .lineLimit(1)
                                 }
                                 Spacer()
                                 Image(systemName: "play.circle.fill")
-                                    .foregroundStyle(Color.madarAccent)
+                                    .foregroundColor(Color.madarAccent)
                             }
                             .padding(.vertical, 7)
                         }
@@ -51,8 +51,7 @@ struct FavoritesView: View {
 
                     RightsFooter().listRowBackground(Color.madarBackground)
                 }
-                .listStyle(.plain)
-                .scrollContentBackground(.hidden)
+                .listStyle(PlainListStyle())
             }
         }
         .background(Color.madarBackground)

@@ -2,7 +2,7 @@ name: MadarTV
 options:
   minimumXcodeGenVersion: 2.41.0
   deploymentTarget:
-    iOS: "16.0"
+    iOS: "14.0"
   createIntermediateGroups: true
 
 settings:

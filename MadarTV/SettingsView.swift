@@ -15,18 +15,17 @@ struct SettingsView: View {
                     Label("الخادم الحالي", systemImage: "server.rack")
                         .font(.headline)
                     Text(settings.serverURL)
-                        .font(.footnote.monospaced())
-                        .foregroundStyle(Color.madarAccent)
-                        .textSelection(.enabled)
+                        .font(.system(.footnote, design: .monospaced))
+                        .foregroundColor(Color.madarAccent)
                         .environment(\.layoutDirection, .leftToRight)
 
-                    NavigationLink {
+                    NavigationLink(destination:
                         SetupView(isEditing: true) {
                             if let newURL = settings.configuredURL {
                                 Task { await catalog.reload(baseURL: newURL) }
                             }
                         }
-                    } label: {
+                    ) {
                         Label("تغيير عنوان الخادم", systemImage: "network")
                     }
 
@@ -42,19 +41,19 @@ struct SettingsView: View {
                     Label("حول التطبيق", systemImage: "info.circle.fill")
                         .font(.headline)
                     Text("مدار — مشغل رياضي محلي لأجهزة iPhone وiPad.")
-                        .foregroundStyle(.secondary)
+                        .foregroundColor(.gray)
                     Divider().overlay(Color.white.opacity(0.1))
                     Text("Developed by enawi")
                         .font(.title3.weight(.bold))
-                        .foregroundStyle(Color.madarAccent)
+                        .foregroundColor(Color.madarAccent)
                         .environment(\.layoutDirection, .leftToRight)
                     Text("© 2026 enawi. All rights reserved.")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundColor(.gray)
                         .environment(\.layoutDirection, .leftToRight)
                     Text("الإصدار 1.0.0")
                         .font(.caption)
-                        .foregroundStyle(.tertiary)
+                        .foregroundColor(.gray)
                 }
                 .settingsCard()
 
@@ -72,11 +71,10 @@ private extension View {
         self
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(18)
-            .background(Color.madarPanel, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .overlay {
+            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color.madarPanel))
+            .overlay(
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
                     .stroke(Color.madarAccent.opacity(0.12), lineWidth: 1)
-            }
+            )
     }
 }
-

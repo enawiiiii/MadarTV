@@ -191,12 +191,14 @@ final class NativePlayerModel: ObservableObject {
 
 struct NativePlayerView: View {
     @EnvironmentObject private var catalog: CatalogStore
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.presentationMode) private var presentationMode
     @Environment(\.scenePhase) private var scenePhase
 
     let request: PlayRequest
     @StateObject private var model: NativePlayerModel
     @State private var currentIndex: Int
+    @State private var isImmersive = false
+    @State private var fillVideo = false
 
     init(baseURL: URL, request: PlayRequest) {
         self.request = request
@@ -210,23 +212,28 @@ struct NativePlayerView: View {
         ZStack {
             Color.black.ignoresSafeArea()
 
-            VStack(spacing: 0) {
-                playerHeader
-
+            if isImmersive {
                 ZStack {
-                    AVPlayerController(player: model.player)
-                        .ignoresSafeArea(.container, edges: .horizontal)
-
-                    if model.isPreparing {
-                        statusCard(progress: true)
-                    } else if model.needsResume {
-                        statusCard(progress: false, actionTitle: "استئناف البث") { model.retry() }
-                    } else if !model.errorMessage.isEmpty {
-                        statusCard(progress: false, actionTitle: "إعادة المحاولة") { model.retry() }
-                    }
+                    AVPlayerController(
+                        player: model.player,
+                        videoGravity: fillVideo ? .resizeAspectFill : .resizeAspect
+                    )
+                    .edgesIgnoringSafeArea(.all)
+                    playbackStatusOverlay
+                    immersiveControls
                 }
+            } else {
+                VStack(spacing: 0) {
+                    playerHeader
 
-                playerFooter
+                    ZStack {
+                        AVPlayerController(player: model.player, videoGravity: .resizeAspect)
+                            .ignoresSafeArea(.container, edges: .horizontal)
+                        playbackStatusOverlay
+                    }
+
+                    playerFooter
+                }
             }
         }
         .statusBarHidden(true)
@@ -242,12 +249,12 @@ struct NativePlayerView: View {
             Button {
                 model.stop()
                 catalog.dismissPlayer()
-                dismiss()
+                presentationMode.wrappedValue.dismiss()
             } label: {
                 Image(systemName: "xmark")
                     .font(.headline)
                     .frame(width: 40, height: 40)
-                    .background(Color.white.opacity(0.12), in: Circle())
+                    .background(Circle().fill(Color.white.opacity(0.12)))
             }
 
             VStack(alignment: .leading, spacing: 3) {
@@ -256,12 +263,19 @@ struct NativePlayerView: View {
                     .lineLimit(1)
                 Text("\(request.source.name) • Developed by enawi")
                     .font(.caption)
-                    .foregroundStyle(Color.madarAccent)
+                    .foregroundColor(Color.madarAccent)
                     .lineLimit(1)
             }
             Spacer()
+
+            Button(action: { isImmersive = true }) {
+                Image(systemName: "arrow.up.left.and.arrow.down.right")
+                    .font(.headline)
+                    .frame(width: 42, height: 42)
+                    .background(Circle().fill(Color.white.opacity(0.12)))
+            }
         }
-        .foregroundStyle(.white)
+        .foregroundColor(.white)
         .padding(.horizontal, 12)
         .frame(height: 58)
         .background(Color.madarPanel)
@@ -282,7 +296,7 @@ struct NativePlayerView: View {
                     .lineLimit(1)
                 Text("مخزون \(Int(model.bufferSeconds.rounded())) ثانية")
                     .font(.caption2)
-                    .foregroundStyle(.secondary)
+                    .foregroundColor(.gray)
             }
             .frame(maxWidth: .infinity)
 
@@ -293,8 +307,8 @@ struct NativePlayerView: View {
             }
             .disabled(currentIndex >= request.playlist.count - 1)
         }
-        .labelStyle(.iconOnly)
-        .foregroundStyle(.white)
+        .labelStyle(IconOnlyLabelStyle())
+        .foregroundColor(.white)
         .padding(.horizontal, 18)
         .frame(height: 66)
         .background(Color.madarPanel)
@@ -306,25 +320,25 @@ struct NativePlayerView: View {
         action: (() -> Void)? = nil
     ) -> some View {
         VStack(spacing: 13) {
-            if progress { ProgressView().tint(Color.madarAccent).scaleEffect(1.2) }
+            if progress { ProgressView().accentColor(Color.madarAccent).scaleEffect(1.2) }
             BrandMark(size: 50)
             Text(model.errorMessage.isEmpty ? model.statusText : model.errorMessage)
                 .font(.subheadline.weight(.semibold))
                 .multilineTextAlignment(.center)
-                .foregroundStyle(.white)
+                .foregroundColor(.white)
             if let actionTitle, let action {
                 Button(actionTitle, action: action)
-                    .buttonStyle(.borderedProminent)
-                    .tint(Color.madarAccent)
-                    .foregroundStyle(Color.madarBackground)
+                    .font(.headline)
+                    .foregroundColor(Color.madarBackground)
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 11)
+                    .background(RoundedRectangle(cornerRadius: 12).fill(Color.madarAccent))
             }
         }
         .padding(22)
         .frame(maxWidth: 330)
-        .background(Color.madarPanel.opacity(0.96), in: RoundedRectangle(cornerRadius: 22))
-        .overlay {
-            RoundedRectangle(cornerRadius: 22).stroke(Color.madarAccent.opacity(0.24))
-        }
+        .background(RoundedRectangle(cornerRadius: 22).fill(Color.madarPanel.opacity(0.96)))
+        .overlay(RoundedRectangle(cornerRadius: 22).stroke(Color.madarAccent.opacity(0.24)))
         .padding(20)
     }
 
@@ -334,10 +348,50 @@ struct NativePlayerView: View {
         currentIndex = next
         model.switchChannel(to: request.playlist[next])
     }
+
+    @ViewBuilder
+    private var playbackStatusOverlay: some View {
+        if model.isPreparing {
+            statusCard(progress: true)
+        } else if model.needsResume {
+            statusCard(progress: false, actionTitle: "استئناف البث") { model.retry() }
+        } else if !model.errorMessage.isEmpty {
+            statusCard(progress: false, actionTitle: "إعادة المحاولة") { model.retry() }
+        }
+    }
+
+    private var immersiveControls: some View {
+        VStack {
+            HStack(spacing: 12) {
+                Button(action: { isImmersive = false }) {
+                    Image(systemName: "arrow.down.right.and.arrow.up.left")
+                        .frame(width: 44, height: 44)
+                        .background(Circle().fill(Color.black.opacity(0.62)))
+                }
+                Button(action: { fillVideo.toggle() }) {
+                    Image(systemName: fillVideo ? "rectangle.arrowtriangle.2.inward" : "rectangle.arrowtriangle.2.outward")
+                        .frame(width: 44, height: 44)
+                        .background(Circle().fill(Color.black.opacity(0.62)))
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(model.channel.name).font(.subheadline.weight(.bold)).lineLimit(1)
+                    Text(fillVideo ? "ملء الشاشة مع قص الحواف" : "عرض الصورة كاملة")
+                        .font(.caption2)
+                        .foregroundColor(Color.madarAccent)
+                }
+                Spacer()
+            }
+            .foregroundColor(.white)
+            .padding(.horizontal, 14)
+            .padding(.top, 8)
+            Spacer()
+        }
+    }
 }
 
 private struct AVPlayerController: UIViewControllerRepresentable {
     let player: AVPlayer
+    let videoGravity: AVLayerVideoGravity
 
     func makeUIViewController(context: Context) -> AVPlayerViewController {
         let controller = AVPlayerViewController()
@@ -345,12 +399,12 @@ private struct AVPlayerController: UIViewControllerRepresentable {
         controller.showsPlaybackControls = true
         controller.allowsPictureInPicturePlayback = false
         controller.updatesNowPlayingInfoCenter = false
-        controller.videoGravity = .resizeAspect
+        controller.videoGravity = videoGravity
         return controller
     }
 
     func updateUIViewController(_ controller: AVPlayerViewController, context: Context) {
         if controller.player !== player { controller.player = player }
+        if controller.videoGravity != videoGravity { controller.videoGravity = videoGravity }
     }
 }
-
