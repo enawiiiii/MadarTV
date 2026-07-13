@@ -1,6 +1,8 @@
 name: MadarTV
 options:
   minimumXcodeGenVersion: 2.41.0
+  xcodeVersion: "15.4"
+  projectFormat: xcode15_3
   deploymentTarget:
     iOS: "14.0"
   createIntermediateGroups: true
