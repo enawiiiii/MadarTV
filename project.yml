@@ -36,8 +36,7 @@ targets:
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
           NSAllowsArbitraryLoadsInWebContent: true
-        UILaunchScreen:
-          UIColorName: ""
+        UILaunchScreen: {}
         UIRequiresFullScreen: false
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
@@ -59,4 +58,3 @@ schemes:
       config: Debug
     archive:
       config: Release
-

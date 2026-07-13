@@ -37,7 +37,7 @@ struct SetupView: View {
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                             .keyboardType(.URL)
-                            .multilineTextAlignment(.left)
+                            .multilineTextAlignment(.leading)
                             .environment(\.layoutDirection, .leftToRight)
                             .focused($addressFocused)
                             .padding(.horizontal, 14)
@@ -129,4 +129,3 @@ struct SetupView: View {
         }
     }
 }
-
