@@ -1,0 +1,62 @@
+name: MadarTV
+options:
+  minimumXcodeGenVersion: 2.41.0
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+
+targets:
+  MadarTV:
+    type: application
+    platform: iOS
+    sources:
+      - path: MadarTV
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.madartv.app
+        PRODUCT_NAME: MadarTV
+        MARKETING_VERSION: 1.0.0
+        CURRENT_PROJECT_VERSION: 1
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        GENERATE_INFOPLIST_FILE: NO
+    info:
+      path: MadarTV/Info.plist
+      properties:
+        CFBundleDisplayName: "مدار"
+        CFBundleName: MadarTV
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        LSRequiresIPhoneOS: true
+        NSLocalNetworkUsageDescription: "يحتاج مدار للوصول إلى خادم البث الموجود على شبكتك المحلية."
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+          NSAllowsArbitraryLoadsInWebContent: true
+        UILaunchScreen:
+          UIColorName: ""
+        UIRequiresFullScreen: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIViewControllerBasedStatusBarAppearance: true
+
+schemes:
+  MadarTV:
+    build:
+      targets:
+        MadarTV: all
+    run:
+      config: Debug
+    archive:
+      config: Release
+
